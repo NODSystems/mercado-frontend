@@ -1,10 +1,64 @@
-# NODSystems — Frontend
+# NODSystems
 
-Frontend do NODSystems (React + Vite), ligado ao [backend](https://github.com/NODSystems/mercado-backend).
+**Sistema web de gestão para pequenos comércios**: ponto de venda, estoque, financeiro, equipe com permissões, relatórios e assinatura de planos, tudo no navegador do computador ou do celular.
 
-## Como rodar com o backend
+🔗 **Acesse:** [nodsystems.vercel.app](https://nodsystems.vercel.app)
+🧪 **Conta de demonstração:** `dono@demo.nod` · senha `demo12345` (também há `gerente@`, `vendedor@` e `estoque@demo.nod`, com a mesma senha)
+⏳ O servidor gratuito "dorme" sem uso: o primeiro acesso pode levar uns 30 segundos.
 
-1. Suba o backend (`npm run dev` no `mercado-backend`, porta 3333). No `.env` dele, `FRONTEND_URL` deve ser `http://localhost:5173`.
+![Página inicial](docs/screenshots/home.png)
+
+## O que o sistema faz
+
+- **PDV:** venda por leitor de código de barras, pela câmera do celular ou por busca; produto por peso, desconto, troco e cancelamento com devolução ao estoque.
+- **Estoque:** cadastro pelo código de barras, entradas, saídas, ajustes, histórico, alerta de estoque baixo e **importação do XML da NF-e** para dar entrada em uma carga inteira.
+- **Financeiro:** vendas e pagamentos da equipe entram sozinhos; contas e compras são lançadas à mão.
+- **Equipe:** convite por e-mail, cargos (gerente, vendedor, estoquista) e permissões conferidas no back-end a cada requisição.
+- **Relatórios:** indicadores do período com exportação em PDF e Excel.
+- **Planos:** plano grátis com limites e plano pago por assinatura (Pix, boleto ou cartão), integrado ao gateway Asaas (ambiente de testes).
+- **Conta:** confirmação de e-mail, recuperação de senha, sessões abertas e encerramento remoto.
+
+| Visão geral | PDV |
+|---|---|
+| ![Visão geral](docs/screenshots/painel.png) | ![PDV](docs/screenshots/pdv.png) |
+| **Estoque** | **Financeiro** |
+| ![Estoque](docs/screenshots/estoque.png) | ![Financeiro](docs/screenshots/financeiro.png) |
+
+<p align="center"><img src="docs/screenshots/pdv-celular.png" alt="PDV no celular" width="260"></p>
+
+## Tecnologias
+
+| Camada | Tecnologias |
+|---|---|
+| Front-end (este repositório) | React 19, TypeScript, Vite, React Router, Bootstrap, ZXing (leitura de código de barras), pdfmake e ExcelJS |
+| Back-end ([repositório](https://github.com/NODSystems/mercado-backend-publico)) | Node.js, Express, TypeScript, MySQL, JWT em cookie httpOnly, bcrypt |
+| Integrações | Asaas (cobrança e webhook), Brevo (e-mails transacionais) |
+| Hospedagem | Vercel (front), Render (API), TiDB Cloud (banco MySQL) |
+
+## Arquitetura
+
+```
+Navegador ──HTTPS──► Vercel (React) ──/api──► Render (API Express) ──SQL──► TiDB Cloud (MySQL)
+                                                   │ ▲
+                                                   ▼ │ webhook
+                                            Asaas (cobrança)   Brevo (e-mail)
+```
+
+O front-end não guarda regra de negócio: login, permissões por cargo, estoque e cobrança são validados na API. Venda e cancelamento rodam em transação, travando os produtos para que duas vendas simultâneas não deixem o estoque negativo.
+
+## Equipe
+
+Projeto da disciplina de Análise de Sistemas (2026), desenvolvido por:
+
+- Breno Correia Chiaradia Santos
+- Felipe Henrique de Castilho
+- João Nicolas da Silva
+- Lucas Eduardo de Aquino Santos
+- Luiz Fernando Nicassio De Oliveira
+
+## Como rodar localmente
+
+1. Suba o backend (`npm run dev` no repositório do backend, porta 3333). No `.env` dele, `FRONTEND_URL` deve ser `http://localhost:5173`.
 2. Aqui no frontend:
 
 ```bash
@@ -12,7 +66,7 @@ npm install
 npm run dev
 ```
 
-3. Abra `http://localhost:5173/login`.
+3. Abra `http://localhost:5173`.
 
 O endereço da API vem de `VITE_API_URL` (copie `.env.example` para `.env.local` se precisar mudar). Sem ele, usa `http://localhost:3333`.
 
@@ -62,7 +116,7 @@ Cada cargo vê só o que pode usar:
 
 O site da Vercel é `https`, então a câmera do celular funciona direto, sem `dev:rede`.
 
-O passo a passo do backend e do banco está no README do `mercado-backend`.
+O passo a passo do backend e do banco está no README do [backend](https://github.com/NODSystems/mercado-backend-publico).
 
 ## Dados para apresentação
 
@@ -73,22 +127,3 @@ No backend, `npm run demo` cria o "Mercado Demonstração", com 30 dias de venda
 - `estoque@demo.nod`
 
 Arquivos principais da integração: `src/services/api.ts` (requisições), `src/services/produtos.ts` e `src/data/negocio.ts` (produtos, vendas e financeiro), `src/contexts/AuthContext.tsx` (usuário logado e empresa selecionada) e `src/components/RotaProtegida.tsx` (bloqueia páginas sem login).
-
----
-
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
